@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Где поесть — Казань</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #f5f4f0;
+            color: #1a1a1a;
+        }
+
+        /* ── шапка ── */
+        header {
+            padding: 48px 48px 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+        }
+        .logo {
+            font-size: 13px;
+            font-weight: 500;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: #999;
+        }
+        .header-right {
+            font-size: 13px;
+            color: #999;
+            text-align: right;
+        }
+
+        /* ── герой ── */
+        .hero {
+            padding: 40px 48px 48px;
+            border-bottom: 1px solid #ddd;
+        }
+        .hero h1 {
+            font-size: clamp(3.5rem, 10vw, 7rem);
+            font-weight: 900;
+            letter-spacing: -4px;
+            line-height: 0.95;
+            color: #1a1a1a;
+        }
+        .hero h1 span { color: #c8b89a; }
+        .hero-sub {
+            margin-top: 20px;
+            font-size: 15px;
+            color: #888;
+            max-width: 400px;
+        }
+
+        /* ── фильтры ── */
+        .filters {
+            padding: 28px 48px;
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            align-items: center;
+            border-bottom: 1px solid #ddd;
+        }
+        .filter-label {
+            font-size: 11px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: #aaa;
+            margin-right: 8px;
+        }
+        .pill {
+            padding: 7px 16px;
+            border-radius: 4px;
+            border: 1px solid #ddd;
+            font-size: 12px;
+            font-weight: 500;
+            cursor: pointer;
+            background: #f5f4f0;
+            color: #666;
+            transition: all 0.15s;
+            user-select: none;
+        }
+        .pill:hover { border-color: #aaa; color: #1a1a1a; }
+        .pill.active { background: #1a1a1a; color: #f5f4f0; border-color: #1a1a1a; }
+
+        /* ── тулбар ── */
+        .toolbar {
+            padding: 20px 48px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .count { font-size: 13px; color: #aaa; }
+        .toolbar-right { display: flex; gap: 10px; align-items: center; }
+        .lucky-btn {
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            padding: 9px 20px;
+            border-radius: 4px;
+            border: 1px solid #1a1a1a;
+            background: transparent;
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+        .lucky-btn:hover { background: #1a1a1a; color: #f5f4f0; }
+        .visited-count {
+            font-size: 12px;
+            color: #888;
+            padding: 9px 16px;
+            border-radius: 4px;
+            border: 1px solid #ddd;
+            background: white;
+        }
+
+        /* ── сетка ── */
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            border-top: 1px solid #ddd;
+        }
+        .card {
+            padding: 28px;
+            border-right: 1px solid #ddd;
+            border-bottom: 1px solid #ddd;
+            transition: background 0.15s;
+            position: relative;
+        }
+        .card:hover { background: #eeecea; }
+        .card.highlighted {
+            background: #1a1a1a;
+            color: #f5f4f0;
+        }
+        .card.highlighted .card-cat,
+        .card.highlighted .card-type,
+        .card.highlighted .card-addr,
+        .card.highlighted .mood-tag { color: #888; border-color: #333; }
+
+        /* карточка с отзывом — зелёная полоска сверху */
+        .card.was-here { border-top: 3px solid #4caf50; }
+
+        .card-top {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 14px;
+        }
+        .card-cat { font-size: 10px; letter-spacing: 2px; text-transform: uppercase; color: #aaa; }
+        .card-type { font-size: 10px; color: #aaa; }
+        .card-name { font-size: 1.35rem; font-weight: 700; letter-spacing: -0.3px; margin-bottom: 4px; }
+        .card-addr { font-size: 12px; color: #888; font-style: normal; }
+        .card-moods { margin-top: 14px; display: flex; flex-wrap: wrap; gap: 4px; }
+        .mood-tag {
+            font-size: 10px; padding: 2px 8px; border-radius: 3px;
+            border: 1px solid #ddd; color: #aaa;
+        }
+
+        /* ── кнопка «Я был здесь» ── */
+        .was-here-btn {
+            margin-top: 16px;
+            width: 100%;
+            padding: 8px;
+            border-radius: 4px;
+            border: 1px solid #ddd;
+            background: white;
+            font-family: 'Inter', sans-serif;
+            font-size: 12px;
+            font-weight: 500;
+            cursor: pointer;
+            color: #666;
+            transition: all 0.15s;
+        }
+        .was-here-btn:hover { border-color: #4caf50; color: #4caf50; }
+        .was-here-btn.done { background: #f0fff0; border-color: #4caf50; color: #4caf50; }
+
+        /* ── сохранённый отзыв на карточке ── */
+        .saved-review {
+            margin-top: 14px;
+            padding: 12px;
+            background: #f0fff0;
+            border-radius: 6px;
+            border: 1px solid #c8e6c9;
+        }
+        .saved-scores {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 8px;
+        }
+        .saved-score-item {
+            font-size: 11px;
+            color: #555;
+        }
+        .saved-score-item span {
+            font-weight: 700;
+            color: #2e7d32;
+        }
+        .saved-avg {
+            font-size: 12px;
+            font-weight: 700;
+            color: #2e7d32;
+            margin-bottom: 6px;
+        }
+        .saved-text {
+            font-size: 12px;
+            color: #555;
+            line-height: 1.5;
+            font-style: italic;
+        }
+
+        /* ── модалка ── */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.4);
+            z-index: 100;
+            align-items: center;
+            justify-content: center;
+        }
+        .modal-overlay.open { display: flex; }
+
+        .modal {
+            background: white;
+            border-radius: 12px;
+            padding: 32px;
+            width: 100%;
+            max-width: 420px;
+            margin: 20px;
+        }
+
+        .modal h2 {
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+        .modal-place-name {
+            font-size: 13px;
+            color: #aaa;
+            margin-bottom: 24px;
+        }
+
+        /* слайдеры */
+        .slider-group {
+            margin-bottom: 18px;
+        }
+        .slider-label {
+            display: flex;
+            justify-content: space-between;
+            font-size: 13px;
+            color: #555;
+            margin-bottom: 6px;
+        }
+        .slider-label span {
+            font-weight: 700;
+            color: #1a1a1a;
+        }
+        input[type="range"] {
+            width: 100%;
+            accent-color: #1a1a1a;
+        }
+
+        /* текстовый отзыв */
+        .review-label {
+            font-size: 13px;
+            color: #555;
+            margin-bottom: 6px;
+            display: block;
+        }
+        textarea {
+            width: 100%;
+            height: 80px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            padding: 10px;
+            font-family: 'Inter', sans-serif;
+            font-size: 13px;
+            color: #1a1a1a;
+            resize: none;
+            outline: none;
+            margin-bottom: 20px;
+        }
+        textarea:focus { border-color: #aaa; }
+
+        /* кнопки модалки */
+        .modal-btns {
+            display: flex;
+            gap: 10px;
+        }
+        .btn-save {
+            flex: 1;
+            padding: 11px;
+            border-radius: 6px;
+            border: none;
+            background: #1a1a1a;
+            color: white;
+            font-family: 'Inter', sans-serif;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .btn-save:hover { background: #333; }
+        .btn-cancel {
+            padding: 11px 20px;
+            border-radius: 6px;
+            border: 1px solid #ddd;
+            background: white;
+            font-family: 'Inter', sans-serif;
+            font-size: 13px;
+            cursor: pointer;
+            color: #666;
+        }
+        .btn-cancel:hover { border-color: #aaa; }
+        .btn-delete {
+            padding: 11px 16px;
+            border-radius: 6px;
+            border: 1px solid #ffcdd2;
+            background: white;
+            font-family: 'Inter', sans-serif;
+            font-size: 13px;
+            cursor: pointer;
+            color: #e53935;
+        }
+        .btn-delete:hover { background: #fff5f5; }
+
+        .no-results { padding: 80px 48px; color: #aaa; font-size: 15px; grid-column: 1/-1; }
+
+        footer {
+            padding: 40px 48px;
+            border-top: 1px solid #ddd;
+            font-size: 12px;
+            color: #bbb;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        @media (max-width: 600px) {
+            header, .hero, .filters, .toolbar, footer { padding-left: 20px; padding-right: 20px; }
+            .grid { grid-template-columns: 1fr; }
+            .card { border-right: none; }
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="logo">Казань</div>
+    <div class="header-right" id="hdate"></div>
+</header>
+
+<div class="hero">
+    <h1>Где<br>поесть<span>.</span></h1>
+    <p class="hero-sub">Рестораны, бары и кофейни — выбери по настроению</p>
+</div>
+
+<div class="filters">
+    <span class="filter-label">Настроение</span>
+    <div class="pill active" data-mood="all">Все</div>
+    <div class="pill" data-mood="romantic">Романтика</div>
+    <div class="pill" data-mood="party">Потусить</div>
+    <div class="pill" data-mood="quiet">Тихий вечер</div>
+    <div class="pill" data-mood="quick">Перекусить</div>
+    <div class="pill" data-mood="coffee">Кофе</div>
+    <div class="pill" data-mood="local">Татарское</div>
+    <div class="pill" data-mood="exotic">Что-то новое</div>
+</div>
+
+<div class="toolbar">
+    <div class="count" id="count">30 мест</div>
+    <div class="toolbar-right">
+        <div class="visited-count" id="visited-count">✓ Был в 0 местах</div>
+        <button class="lucky-btn" id="lucky-btn">Мне повезёт</button>
+    </div>
+</div>
+
+<div class="grid" id="grid">
+    <div class="no-results" id="no-results" style="display:none">Ничего не найдено</div>
+</div>
+
+<footer>
+    <span>Гид по заведениям Казани</span>
+    <span id="ftime"></span>
+</footer>
+
+<!-- МОДАЛКА -->
+<div class="modal-overlay" id="modal-overlay">
+    <div class="modal">
+        <h2>Я был здесь</h2>
+        <div class="modal-place-name" id="modal-place-name"></div>
+
+        <div class="slider-group">
+            <div class="slider-label">🍽 Еда <span id="val-food">5</span>/10</div>
+            <input type="range" id="slider-food" min="1" max="10" value="5">
+        </div>
+
+        <div class="slider-group">
+            <div class="slider-label">✨ Атмосфера <span id="val-atmo">5</span>/10</div>
+            <input type="range" id="slider-atmo" min="1" max="10" value="5">
+        </div>
+
+        <div class="slider-group">
+            <div class="slider-label">💰 Цена/качество <span id="val-price">5</span>/10</div>
+            <input type="range" id="slider-price" min="1" max="10" value="5">
+        </div>
+
+        <label class="review-label">Отзыв (необязательно)</label>
+        <textarea id="review-text" placeholder="Что запомнилось?"></textarea>
+
+        <div class="modal-btns">
+            <button class="btn-save" id="btn-save">Сохранить</button>
+            <button class="btn-delete" id="btn-delete" style="display:none">Удалить</button>
+            <button class="btn-cancel" id="btn-cancel">Отмена</button>
+        </div>
+    </div>
+</div>
+
+<script>
+// дата в шапке
+const now = new Date();
+document.getElementById('hdate').textContent = now.toLocaleDateString('ru-RU', { day:'numeric', month:'long', year:'numeric' });
+document.getElementById('ftime').textContent = now.getFullYear();
+
+const places = [
+    { cat:'Ресторан', name:'Чирэм', addr:'ул. Шейнкмана, 5', type:'Татарская', moods:['romantic','quiet','local'] },
+    { cat:'Кафе', name:'Сказка', addr:'ул. Баумана, 58', type:'Семейное', moods:['quiet','quick'] },
+    { cat:'Ресторан', name:'Приют холостяка', addr:'ул. Чернышевского, 27а', type:'Европа', moods:['romantic','quiet'] },
+    { cat:'Фастфуд', name:'Тюбетей', addr:'ул. Кремлёвская, 21', type:'Татарский', moods:['quick','local'] },
+    { cat:'Ресторан', name:'Умай', addr:'ул. Большая Красная, 6', type:'Авторская', moods:['romantic','exotic'] },
+    { cat:'Бар', name:'Штофъ', addr:'ул. Баумана, 9', type:'Настойки', moods:['party','quiet'] },
+    { cat:'Ресторан', name:'Cheeseria', addr:'ул. Баумана, 44/8', type:'Италия', moods:['romantic','quiet','exotic'] },
+    { cat:'Кофейня', name:'Агафредо', addr:'ул. Галактионова, 6', type:'Кофе', moods:['coffee','quiet'] },
+    { cat:'Бар', name:'Дублин', addr:'ул. Островского, 39/6', type:'Паб', moods:['party'] },
+    { cat:'Ресторан', name:'BRANCH', addr:'ул. Дзержинского, 6Б', type:'Винный', moods:['romantic','quiet'] },
+    { cat:'Бистро', name:'Olio', addr:'ул. Профсоюзная', type:'Пицца', moods:['quick','quiet'] },
+    { cat:'Кафе', name:'Cho', addr:'ул. Жуковского, 15А', type:'Азия', moods:['exotic','quiet'] },
+    { cat:'Ресторан', name:'Некрасов', addr:'ул. Пушкина', type:'Русская', moods:['quiet','romantic'] },
+    { cat:'Бар', name:'Brew Barrel', addr:'ул. Островского', type:'Крафт', moods:['party','quiet'] },
+    { cat:'Ресторан', name:'Сулугуни', addr:'ул. Кави Наджми', type:'Грузия', moods:['exotic','quiet'] },
+    { cat:'Кафе', name:'Театральный Буфетъ', addr:'ул. Лобачевского', type:'Десерты', moods:['coffee','quiet','romantic'] },
+    { cat:'Бар', name:'Zero', addr:'ул. Профсоюзная', type:'Коктейли', moods:['party','romantic'] },
+    { cat:'Ресторан', name:'Мама Фета', addr:'ул. Профсоюзная', type:'Греция', moods:['exotic','quiet'] },
+    { cat:'Кафе', name:'Сетка', addr:'ул. Каюма Насыри', type:'Гастробар', moods:['party','quick'] },
+    { cat:'Ресторан', name:'Утка в Котелке', addr:'ул. Дзержинского', type:'Мясо', moods:['quiet','romantic'] },
+    { cat:'Ресторан', name:'Хинкальная', addr:'ул. Университетская', type:'Грузия', moods:['exotic','quick'] },
+    { cat:'Кофейня', name:'Ботаника', addr:'ул. Жуковского', type:'Кофе', moods:['coffee','quiet'] },
+    { cat:'Бар', name:'ReLab', addr:'ул. Баумана', type:'Коктейли', moods:['party','romantic'] },
+    { cat:'Ресторан', name:'More', addr:'ул. Профсоюзная', type:'Морепродукты', moods:['exotic','romantic'] },
+    { cat:'Бистро', name:'Артель', addr:'ул. Муштари', type:'Локальная', moods:['quick','local'] },
+    { cat:'Ресторан', name:'Hemingway', addr:'ул. Баумана', type:'Рыбный', moods:['romantic','quiet'] },
+    { cat:'Кафе', name:'Гоголь-Моголь', addr:'ул. Гоголя', type:'Завтраки', moods:['coffee','quick'] },
+    { cat:'Бар', name:'Профсоюз', addr:'ул. Профсоюзная', type:'Кластер', moods:['party'] },
+    { cat:'Ресторан', name:'Пир', addr:'ул. Хади Такташ', type:'Озеро', moods:['romantic','quiet'] },
+    { cat:'Ресторан', name:'Марусовка', addr:'ул. Щапова', type:'Европа', moods:['quiet','romantic'] }
+];
+
+const moodNames = { romantic:'Романтика', party:'Потусить', quiet:'Тихий вечер', quick:'Перекусить', coffee:'Кофе', local:'Татарское', exotic:'Новое' };
+let activeMood = 'all', highlighted = -1;
+const grid = document.getElementById('grid');
+
+// ── Загружаем отзывы из localStorage ──
+// localStorage хранит данные в браузере, они не пропадают при перезагрузке
+function loadReviews() {
+    var saved = localStorage.getItem('kazan-reviews');
+    if (saved) {
+        return JSON.parse(saved);
+    }
+    return {}; // если ничего нет — пустой объект
+}
+
+function saveReviews(reviews) {
+    localStorage.setItem('kazan-reviews', JSON.stringify(reviews));
+}
+
+var reviews = loadReviews();
+
+// ── Обновляем счётчик посещений в тулбаре ──
+function updateVisitedCount() {
+    var count = Object.keys(reviews).length;
+    document.getElementById('visited-count').textContent = '✓ Был в ' + count + ' местах';
+}
+
+// ── Рендер карточек ──
+function render() {
+    grid.querySelectorAll('.card').forEach(c => c.remove());
+    const list = places.map((p,i) => ({...p,i})).filter(p => activeMood === 'all' || p.moods.includes(activeMood));
+    document.getElementById('count').textContent = list.length + ' мест';
+    document.getElementById('no-results').style.display = list.length ? 'none' : 'block';
+
+    list.forEach(function(p) {
+        var review = reviews[p.i]; // есть ли отзыв для этого места?
+
+        var d = document.createElement('div');
+        d.className = 'card' + (p.i === highlighted ? ' highlighted' : '') + (review ? ' was-here' : '');
+        d.id = 'c' + p.i;
+
+        // блок с сохранённым отзывом (если есть)
+        var reviewHTML = '';
+        if (review) {
+            var avg = ((review.food + review.atmo + review.price) / 3).toFixed(1);
+            var text = review.text ? '<div class="saved-text">"' + review.text + '"</div>' : '';
+            reviewHTML = `
+                <div class="saved-review">
+                    <div class="saved-avg">⭐ Средняя оценка: ${avg}/10</div>
+                    <div class="saved-scores">
+                        <div class="saved-score-item">🍽 Еда: <span>${review.food}</span></div>
+                        <div class="saved-score-item">✨ Атмосфера: <span>${review.atmo}</span></div>
+                        <div class="saved-score-item">💰 Цена: <span>${review.price}</span></div>
+                    </div>
+                    ${text}
+                </div>
+            `;
+        }
+
+        d.innerHTML = `
+            <div class="card-top">
+                <span class="card-cat">${p.cat}</span>
+                <span class="card-type">${p.type}</span>
+            </div>
+            <div class="card-name">${p.name}</div>
+            <address class="card-addr">${p.addr}</address>
+            <div class="card-moods">${p.moods.map(m=>`<span class="mood-tag">${moodNames[m]||m}</span>`).join('')}</div>
+            ${reviewHTML}
+            <button class="was-here-btn ${review ? 'done' : ''}" data-index="${p.i}">
+                ${review ? '✓ Я здесь был — изменить' : '+ Я здесь был'}
+            </button>
+        `;
+
+        grid.appendChild(d);
+    });
+
+    // вешаем обработчики на кнопки «Я был здесь»
+    grid.querySelectorAll('.was-here-btn').forEach(function(btn) {
+        btn.addEventListener('click', function() {
+            openModal(parseInt(btn.dataset.index));
+        });
+    });
+
+    updateVisitedCount();
+}
+
+// ── Модалка ──
+var currentIndex = -1;
+
+function openModal(index) {
+    currentIndex = index;
+    var place = places[index];
+    var review = reviews[index];
+
+    document.getElementById('modal-place-name').textContent = place.name + ' · ' + place.addr;
+
+    // если уже есть отзыв — заполняем поля
+    if (review) {
+        document.getElementById('slider-food').value  = review.food;
+        document.getElementById('slider-atmo').value  = review.atmo;
+        document.getElementById('slider-price').value = review.price;
+        document.getElementById('review-text').value  = review.text || '';
+        document.getElementById('val-food').textContent  = review.food;
+        document.getElementById('val-atmo').textContent  = review.atmo;
+        document.getElementById('val-price').textContent = review.price;
+        document.getElementById('btn-delete').style.display = 'block';
+    } else {
+        document.getElementById('slider-food').value  = 5;
+        document.getElementById('slider-atmo').value  = 5;
+        document.getElementById('slider-price').value = 5;
+        document.getElementById('review-text').value  = '';
+        document.getElementById('val-food').textContent  = 5;
+        document.getElementById('val-atmo').textContent  = 5;
+        document.getElementById('val-price').textContent = 5;
+        document.getElementById('btn-delete').style.display = 'none';
+    }
+
+    document.getElementById('modal-overlay').classList.add('open');
+}
+
+function closeModal() {
+    document.getElementById('modal-overlay').classList.remove('open');
+    currentIndex = -1;
+}
+
+// слайдеры обновляют цифры в реальном времени
+document.getElementById('slider-food').addEventListener('input', function() {
+    document.getElementById('val-food').textContent = this.value;
+});
+document.getElementById('slider-atmo').addEventListener('input', function() {
+    document.getElementById('val-atmo').textContent = this.value;
+});
+document.getElementById('slider-price').addEventListener('input', function() {
+    document.getElementById('val-price').textContent = this.value;
+});
+
+// сохранить
+document.getElementById('btn-save').addEventListener('click', function() {
+    if (currentIndex === -1) return;
+
+    reviews[currentIndex] = {
+        food:  parseInt(document.getElementById('slider-food').value),
+        atmo:  parseInt(document.getElementById('slider-atmo').value),
+        price: parseInt(document.getElementById('slider-price').value),
+        text:  document.getElementById('review-text').value.trim()
+    };
+
+    saveReviews(reviews); // сохраняем в localStorage
+    closeModal();
+    render();
+});
+
+// удалить отзыв
+document.getElementById('btn-delete').addEventListener('click', function() {
+    if (currentIndex === -1) return;
+    delete reviews[currentIndex];
+    saveReviews(reviews);
+    closeModal();
+    render();
+});
+
+// отмена
+document.getElementById('btn-cancel').addEventListener('click', closeModal);
+
+// клик по фону закрывает модалку
+document.getElementById('modal-overlay').addEventListener('click', function(e) {
+    if (e.target === this) closeModal();
+});
+
+// ── Фильтры ──
+document.querySelectorAll('.pill').forEach(p => p.addEventListener('click', () => {
+    document.querySelectorAll('.pill').forEach(x => x.classList.remove('active'));
+    p.classList.add('active');
+    activeMood = p.dataset.mood;
+    highlighted = -1;
+    render();
+}));
+
+// ── Мне повезёт ──
+document.getElementById('lucky-btn').addEventListener('click', () => {
+    const list = places.map((p,i)=>({...p,i})).filter(p => activeMood==='all' || p.moods.includes(activeMood));
+    if (!list.length) return;
+    const pick = list[Math.floor(Math.random()*list.length)];
+    highlighted = pick.i;
+    render();
+    document.getElementById('c'+pick.i)?.scrollIntoView({behavior:'smooth',block:'center'});
+});
+
+render();
+</script>
+</body>
+</html>
